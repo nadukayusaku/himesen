@@ -74,13 +74,13 @@
             grid-template-rows: 1fr 1.2fr 1fr;
             gap: 20px;
             width: 90%;
-            height: 90%; /* 画面縦の90%を使用 */
+            height: 90%;
         }
 
         /* 出陣ボタン */
         .btn-deploy {
-            grid-column: 1 / span 2; /* 横2マス */
-            grid-row: 2;             /* 真ん中行 */
+            grid-column: 1 / span 2;
+            grid-row: 2;
             font-size: 32px;
             background-color: #27ae60;
             color: white;
@@ -102,23 +102,38 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            justify-content: center;  /* 縦中央 */
-            align-items: center;      /* 横中央 */
+            justify-content: center;
+            align-items: center;
+        }
+
+        .character-wrapper {
+            position: relative;
+            display: inline-block;
         }
 
         .character-image {
-    width: 300px;
-    height: auto;
-    margin-bottom: 20px;
+            width: 300px;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+        .dialogue-overlay {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(255, 255, 255, 0.7);
+    padding: 8px 12px;
+    border-radius: 8px;
+    max-width: 95%;       /* ←ここを広げる */
+    width: 90%;          /* ←必要に応じて明示 */
+    white-space: normal;  /* ←改行制御 */
+    text-align: center;
+    font-size: 16px;
+    color: #000;
+    word-wrap: break-word; /* 長い単語でも折り返す */
 }
 
-        .dialogue {
-            background-color: white;
-            border: 1px solid #ccc;
-            padding: 10px;
-            max-width: 80%;
-            text-align: center;
-        }
     </style>
 </head>
 <body>
@@ -141,13 +156,13 @@
         </div>
     </div>
 
-    <!-- メイン1 -->
+    <!-- メイン部分 -->
     <div class="main">
         <!-- 左側ボタン群 -->
         <div class="button-area">
             <div class="button-grid">
                 <button class="btn-item">アイテム</button>
-                <button class="btn-item">編成</button>
+                <button class="btn-item" th:onclick="|location.href='@{/formation}'|">編成</button>
                 <button class="btn-deploy">出陣</button>
                 <button class="btn-item">図鑑</button>
                 <button class="btn-item">ガチャ</button>
@@ -155,14 +170,12 @@
         </div>
 
         <!-- 右側キャラエリア -->
-<div class="character-area">
-<p>characterPicture1: <span th:text="${characterPicture1}"></span></p>
-<img th:src="@{${characterPicture1}}" alt="キャラクター" class="character-image">
-
-
-    <div class="dialogue">セリフはここに表示されます</div>
-</div>
-
+        <div class="character-area">
+            <div class="character-wrapper">
+                <img th:src="${characterPicture1}" alt="キャラクター" class="character-image">
+                <div class="dialogue-overlay" th:text="${characterLine}">セリフはここに表示されます</div>
+            </div>
+        </div>
     </div>
 </body>
 </html>

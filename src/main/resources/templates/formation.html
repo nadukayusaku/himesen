@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>編成画面</title>
+    <style>
+        body { font-family: Arial; margin:0; background:#f4f4f4; }
+        .header { display:flex; justify-content:space-between; background:#333; color:white; padding:10px; }
+        .formation-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; padding:20px; }
+        .slot { border:1px solid #ccc; background:white; padding:10px; text-align:center; position:relative; }
+        .slot img { width:150px; height:auto; }
+        .sidebar { position:fixed; top:0; right:-400px; width:400px; height:100%; background:white; box-shadow:-2px 0 5px rgba(0,0,0,.3); overflow-y:auto; transition:0.3s; padding:20px; }
+        .sidebar.open { right:0; }
+        .character-card { border:1px solid #ccc; margin:10px 0; padding:10px; display:flex; align-items:center; }
+        .character-card img { width:80px; margin-right:10px; }
+        .lock { font-size:20px; margin-left:auto; }
+    </style>
+</head>
+<body>
+        <!-- ヘッダー -->
+    <div class="header">
+        <div class="header-left">
+            <button onclick="location.href='/home'">自城</button>
+        </div>
+        <div class="header-center">
+            <div>プレイヤー名: <span th:text="${username}">PLAYER</span></div>
+            <button onclick="alert('戦績画面は未実装です')">戦績</button>
+        </div>
+        <div class="header-right">
+            <div class="banner">食糧: <span th:text="${havefood}">500</span></div>
+            <div class="banner">資金: <span th:text="${havefund}">500</span></div>
+            <div class="banner">資材: <span th:text="${havematerial}">500</span></div>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="logout-btn">ログアウト</button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- 編成枠 -->
+    <div class="formation-grid">
+        <div class="slot" th:each="slot, iter : ${slots}">
+            <div th:if="${slot != null}">
+                <img th:src="@{'/img/' + ${slot.cutinpicture}}" alt="キャラ画像">
+                <p>Lv: <span th:text="${slot.level}"></span></p>
+                <p>HP: <span th:text="${slot.hitpoint}"></span></p>
+                <p>STR: <span th:text="${slot.strength}"></span></p>
+            </div>
+            <button type="button" th:onclick="'openSidebar(' + ${iter.index+1} + ')'">編成</button>
+        </div>
+    </div>
+
+    <!-- サイドバー -->
+<div id="sidebar" class="sidebar">
+    <h3>所持キャラ一覧</h3>
+    <div th:each="c : ${ownedCharacters}" class="character-card">
+        <img th:src="@{'/img/' + ${c.cutinpicture}}">
+
+        <div>
+            <p>Lv: <span th:text="${c.level}"></span></p>
+            <p>HP: <span th:text="${c.hitpoint}"></span></p>
+            <p>STR: <span th:text="${c.strength}"></span></p>
+        </div>
+
+        <span class="lock" th:text="${c.rock} ? '🔒' : '🔓'"></span>
+
+        <form th:action="@{/formation/setCharacter}" method="post">
+            <input type="hidden" name="slot" class="slotInput">
+            <!-- 修正: c.characterId に変更 -->
+            <input type="hidden" name="characterId" th:value="${c.characterId}">
+            <button type="submit">セット</button>
+        </form>
+    </div>
+</div>
+
+
+    <script>
+        function openSidebar(slot) {
+            let sidebar = document.getElementById("sidebar");
+            sidebar.classList.add("open");
+            // 全formのslotInputに値を入れる
+            document.querySelectorAll(".slotInput").forEach(el => el.value = slot);
+        }
+    </script>
+</body>
+</html>
